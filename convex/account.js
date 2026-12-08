@@ -9,7 +9,7 @@ const BAD_LOGIN = "Profilname oder Passwort stimmt nicht.";
 
 /* ---------- interne Helfer (nicht vom Browser aufrufbar) ---------- */
 
-async function userIdOf(ctx, tokenHash) {
+export async function userIdOf(ctx, tokenHash) {
   const t = await ctx.db.query("tokens").withIndex("by_hash", (q) => q.eq("tokenHash", tokenHash)).unique();
   return t && t.expires > Date.now() ? t.userId : null;
 }
@@ -119,6 +119,11 @@ export const dropAccount = internalMutation({
       const rows = await ctx.db.query(t).withIndex("by_user", (q) => q.eq("userId", userId)).collect();
       for (const r of rows) await ctx.db.delete(r._id);
     }
+    const links = [
+      ...(await ctx.db.query("friendships").withIndex("by_from", (q) => q.eq("from", userId)).collect()),
+      ...(await ctx.db.query("friendships").withIndex("by_to", (q) => q.eq("to", userId)).collect()),
+    ];
+    for (const l of links) await ctx.db.delete(l._id);
     await ctx.db.delete(userId);
     return true;
   },

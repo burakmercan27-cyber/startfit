@@ -177,6 +177,8 @@ legend { padding: 0; margin-bottom: var(--s2); }
 .avatar { border-radius: 50%; display: grid; place-items: center; flex: 0 0 auto; }
 .person-head { appearance: none; border: 0; background: none; padding: 0; display: flex; gap: var(--s3); align-items: center; text-align: left; cursor: pointer; width: 100%; color: inherit; }
 .lg { font-size: 17px; }
+.person-head.static { cursor: default; }
+.userid { font-family: ui-monospace, monospace; font-size: 26px; font-weight: 800; letter-spacing: .18em; text-align: center; user-select: all; }
 .match { display: flex; flex-direction: column; align-items: center; color: var(--accent); }
 .match b { font-size: 20px; line-height: 1; }
 

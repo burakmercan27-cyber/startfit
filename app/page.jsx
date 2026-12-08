@@ -16,6 +16,7 @@ import { Toast, TabBar, Header, Icon, Bar } from "../components/ui";
 import { Plan, Exercise, Workout, Success, Progress, nextDay, short } from "../components/Training";
 import { Community, Person, Chat } from "../components/Social";
 import Coach from "../components/Coach";
+import { RealCommunity, Visibility, useFriends } from "../components/Friends";
 import Auth from "../components/Auth";
 import { Privacy, Imprint } from "../components/Legal";
 import { Sources } from "../components/Sources";
@@ -133,13 +134,17 @@ export default function App() {
   }
 
   const b = S.buddy ? buddyState(S) : null;
+  // Mit Konto kommen die Freunde vom Server; Gäste und das Beispiel nutzen die Demo-Personen.
+  const real = !!account && !S.sample;
+  const friends = useFriends(real ? account : null, screen);
+  const view = real ? { ...S, social: { ...S.social, real: true, friends: friends.data?.friends.map((f) => f.id) || [] } } : S;
   const addEvent = (type) => mutate((s) => ({ ...s, events: [...(s.events || []), { type, date: new Date().toISOString() }] }));
   const levelUpToast = (gain, text) => {
     const before = b ? b.level : 1, after = levelOf((b ? b.xp : 0) + gain).level;
     setToast({ text: after > before ? `Level ${after}! ${S.buddy.name} ist gewachsen.` : text });
   };
   const app = {
-    S, b, mutate, go, back, day, setDay, account, logout: doLogOut,
+    S: view, b, mutate, go, back, day, setDay, account, logout: doLogOut, real, friends,
     claim(q) {
       if ((S.bonus || []).some((x) => x.id === q.id)) return;
       mutate((s) => ({ ...s, bonus: [...(s.bonus || []), { id: q.id, xp: q.xp, date: new Date().toISOString() }] }));
@@ -299,7 +304,8 @@ export default function App() {
   if (screen === "home" && S.plan && b) {
     const nd = nextDay(S), d = S.plan.days[nd], week = weekDays(S.sessions);
     const weekCount = week.filter((w) => w.trained).length, goal = +S.answers.days;
-    const friend = S.social.friends.map(person).filter((p) => p && !p.paused).sort((x, y) => x.lastDays - y.lastDays)[0];
+    const friend = !real && S.social.friends.map(person).filter((p) => p && !p.paused).sort((x, y) => x.lastDays - y.lastDays)[0];
+    const count = view.social.friends.length, asks = friends.data?.incoming.length || 0;
     const st = streak(S);
     body = (
       <div className="stack">
@@ -355,7 +361,7 @@ export default function App() {
           </button>
         ) : (
           <button className="card row-card" onClick={() => go("community")}>
-            <span className="grow"><b>Finde deinen Gym Buddy</b><span className="muted small block">Zu zweit fällt Dranbleiben leichter.</span></span>
+            <span className="grow"><b>{asks ? "Neue Freundschaftsanfrage" : real && count ? "Deine Gym Buddys" : "Finde deinen Gym Buddy"}</b><span className="muted small block">{asks ? `${asks} ${asks === 1 ? "Anfrage wartet" : "Anfragen warten"} auf dich.` : real && count ? `${count} ${count === 1 ? "Freund" : "Freunde"}` : "Zu zweit fällt Dranbleiben leichter."}</span></span>
             <Icon name="chevron" size={18} />
           </button>
         )}
@@ -371,7 +377,7 @@ export default function App() {
   if (screen === "achievements" && b) body = <Achievements app={app} b={b} />;
   if (screen === "body") body = <Body app={app} />;
   if (screen === "coach" && S.plan) body = <Coach app={app} />;
-  if (screen === "community") body = <Community app={app} />;
+  if (screen === "community") body = real ? <RealCommunity app={app} friends={friends} /> : <Community app={app} />;
   if (screen === "person") body = <Person app={app} id={param} />;
   if (screen === "chat") body = <Chat app={app} id={param} />;
   if (screen === "privacy") body = <Privacy back={back} />;
@@ -388,7 +394,7 @@ export default function App() {
         {S.sample && tabbed && <p className="sample-note">Beispieldaten · <button className="linkbtn small" onClick={() => { setS(fresh()); saveAll(fresh()); reset("welcome"); }}>Eigenen Plan erstellen</button></p>}
         {body}
       </div>
-      {tabbed && <TabBar current={TAB_OF[screen]} onTab={(t) => go(t)} badge={{ home: b && b.mood.key !== "happy" }} />}
+      {tabbed && <TabBar current={TAB_OF[screen]} onTab={(t) => go(t)} badge={{ home: b && b.mood.key !== "happy", community: !!friends.data?.incoming.length }} />}
       <Toast toast={toast} onClose={closeToast} />
     </>
   );
@@ -502,7 +508,7 @@ function Me({ app, b, onEdit, onWipe }) {
 
       <section className="card stack-sm">
         <h3>Gym Buddys</h3>
-        <label className="toggle"><input type="checkbox" checked={S.social.visible} onChange={(e) => mutate((s) => ({ ...s, social: { ...s.social, visible: e.target.checked } }))} /><span>Andere dürfen mich als Gym Buddy finden<span className="muted small block">Sichtbar sind nur Vorname, Ziel, Trainingszeit und Ort.</span></span></label>
+        {app.real ? <Visibility friends={app.friends} toast={app.toast} /> : <p className="muted small">Mit einem Konto kannst du ein öffentliches Profil einschalten, deine UserID anzeigen und echte Gym Buddys hinzufügen.</p>}
       </section>
 
       <button className="card row-card" onClick={() => go("achievements")}><span className="grow"><b>Erfolge und Belohnungen</b><span className="muted small block">Level {b.level} · {streak(S)} Wochen-Serie</span></span><Icon name="chevron" size={18} /></button>

@@ -67,7 +67,7 @@ export function Community({ app }) {
             </article>
           );
         }) : <div className="empty small">Du bist mit allen Personen in deiner Nähe befreundet.</div>}
-        <p className="muted small">Demo-Profile im Prototyp. Mit Login seht ihr hier echte Gym Buddys aus eurer Stadt.</p>
+        <p className="muted small">Demo-Profile im Prototyp. Mit einem Konto seht ihr hier echte Gym Buddys.</p>
       </>)}
     </div>
   );

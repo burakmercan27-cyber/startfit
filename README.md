@@ -16,6 +16,7 @@ Prototyp im Modul AI Product Development & Management (THM, WS 2026/27). Anforde
 | Tipp-Check (Mythen-Check) | fertig, braucht API-Schlüssel |
 | Unhappy Paths: fehlende Antwort, KI-Fehler, Abbruch | fertig |
 | Konto: Registrieren, Anmelden, Abmelden, Gast-Modus | fertig (braucht Convex) |
+| Öffentliches Profil, UserID, Freundschaftsanfragen | fertig (braucht Konto); Chat, Erinnern und Einladen nur als Demo für Gäste |
 
 Wissensbasis: `lib/sources.js` (WHO 2020, ACSM Position Stand 2026). Jede Plan-Regel ist dort einer Quelle zugeordnet oder als eigene Regel gekennzeichnet; die KI-Prompts nutzen nur diese Wissensbasis.
 
@@ -46,6 +47,16 @@ Mit gesetzter `NEXT_PUBLIC_CONVEX_URL` und laufendem Backend (siehe oben) gibt e
 
 Sicherheit: Gespeichert werden Profilname und ein gesalzener PBKDF2-Hash (SHA-256, 600.000 Durchläufe), nie das Passwort. Angemeldete Geräte halten einen zufälligen Token (30 Tage), in der Datenbank liegt nur dessen SHA-256. Nach 5 Fehlversuchen ist ein Konto 5 Minuten gesperrt.
 
+## Freunde
+
+Nur mit Konto; Gäste und „Beispiel ansehen“ nutzen die Demo-Personen aus `lib/social.js`.
+
+- **Öffentliches Profil:** standardmäßig aus. Eingeschaltet erscheint man unter „Gym Buddys finden“.
+- **UserID:** 8 Zeichen, im Freunde-Tab oder Profil anzeigen. Damit findet man eine Person direkt, auch wenn ihr Profil nicht öffentlich ist.
+- **Sichtbar für andere:** Profilname, Ziel, Trainingszeit, Trainingsort, Aussehen und Level des Buddys, Pause ja/nein.
+- **Anfragen:** Nur die angefragte Person kann annehmen oder ablehnen. Freundschaften und offene Anfragen lassen sich beenden bzw. zurückziehen.
+- **Noch offen:** Chat, Erinnern und Einladen zwischen echten Konten, Blockieren und Melden.
+
 ## Online stellen (Vercel + Convex)
 
 1. **Convex:** auf convex.dev mit GitHub anmelden, Projekt anlegen. Unter *Settings → Deploy Keys* einen **Production Deploy Key** erzeugen.
@@ -71,4 +82,6 @@ convex/                 Datenbank-Schema und Funktionen
 convex/account.js       Konten: Registrieren, Anmelden, Daten laden/speichern (Actions)
 convex/authUtil.js      Passwort-Hashing (PBKDF2-SHA256, Salt) und Token-Hilfen
 components/Auth.jsx     Anmelde- und Registrierungsformular
+convex/friends.js       Öffentliches Profil, UserID, Freundschaftsanfragen
+components/Friends.jsx  Freunde-Bereich für angemeldete Nutzer
 ```

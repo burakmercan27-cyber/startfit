@@ -20,7 +20,7 @@ export function Privacy({ back }) {
         <li><b>Training:</b> dein Plan, erledigte Sätze, Wiederholungen, Gewichte und deine Rückmeldung nach dem Training.</li>
         <li><b>Buddy und Spiel:</b> Name und Aussehen deines Buddys, Level, Erfahrungspunkte, Quests, Abzeichen.</li>
         <li><b>Pause:</b> Zeitraum und Grund deiner Auszeit. Der Grund ist nur für dich sichtbar.</li>
-        <li><b>Freunde:</b> Freundschaften, Anfragen, Erinnerungen und Nachrichten in der App. Andere sehen von dir nur Profilnamen, Ziel, Trainingszeit, Trainingsort und Buddy-Level.</li>
+        <li><b>Freunde:</b> Freundschaften, Anfragen, Erinnerungen und Nachrichten in der App. Mit Konto bekommst du eine zufällige UserID. Andere angemeldete Nutzer sehen von dir nur Profilnamen, Ziel, Trainingszeit, Trainingsort, Aussehen und Level deines Buddys und ob du pausierst, und zwar nur, wenn du dein Profil öffentlich schaltest (standardmäßig aus), wenn sie deine UserID kennen oder wenn zwischen euch eine Anfrage oder Freundschaft besteht.</li>
         <li><b>Körpermaße</b> (nur nach deiner ausdrücklichen Einwilligung): Gewicht, Bauch-, Oberarm- und Brustumfang.</li>
       </ul>
       <p>Wir fragen keinen Klarnamen, keine Adresse und keine Diagnosen oder Erkrankungen ab.</p>
